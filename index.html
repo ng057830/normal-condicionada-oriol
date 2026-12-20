@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Distribución Normal y Probabilidad Condicionada · Oriol</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">IB Matemáticas NS · Distribución Normal · Probabilidad Condicionada</div>
+      <h1>📏 Simulador Normal: Estaturas de Adultos (Oriol)</h1>
+      <div class="toggle-wrapper">
+        <button class="toggle-btn active" data-tab="sim">Simulador Experimental</button>
+        <button class="toggle-btn" data-tab="explore">Explorar μ y σ</button>
+        <button class="toggle-btn" data-tab="theory">Solución Paso a Paso</button>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         VISTA 1: SIMULADOR EXPERIMENTAL vs TEÓRICO
+         ========================================== -->
+    <section id="view-sim" class="view active">
+      <div class="action-panel">
+        <div class="panel-group">
+          <select id="amount" aria-label="Cantidad de adultos a medir">
+            <option value="1">Medir 1 adulto (Lento)</option>
+            <option value="10">Medir 10 adultos</option>
+            <option value="50">Medir 50 adultos</option>
+            <option value="200">Medir 200 adultos</option>
+            <option value="2000">Medir 2000 adultos (Ultra rápido)</option>
+          </select>
+          <button class="btn btn-main" id="btn-run">▶ Medir Adultos</button>
+        </div>
+        <div class="panel-group">
+          <button class="btn btn-reveal" id="btn-reveal">🔓 Revelar μ y σ reales</button>
+          <button class="btn btn-clear" id="btn-reset">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="info-banner">
+        ℹ️ <strong>Problema (Mayo 2026 · NS · Pregunta 5):</strong> Las estaturas de un gran grupo de adultos siguen una distribución normal \(X \sim \mathcal{N}(\mu, \sigma^2)\). Sabemos que \(P(X > 171) = 0{,}4\) y que, entre los mayores de \(171\text{ cm}\), la probabilidad de superar \(175\text{ cm}\) es \(P(X > 175 \mid X > 171) = 0{,}35\).
+      </div>
+
+      <!-- ESCENARIO: CAMPANA + HISTOGRAMA EXPERIMENTAL + ÚLTIMA MEDICIÓN -->
+      <div class="stage">
+        <div class="stage-top">
+          <div>
+            <div class="stage-label" id="stage-text">Distribución de Estaturas (cm) · Histograma Experimental vs Curva Real</div>
+          </div>
+          <div class="last-pill" id="last-measure-pill">Esperando la primera medición...</div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="svg-normal-sim" viewBox="0 0 880 285" role="img" aria-label="Curva normal e histograma experimental de estaturas"></svg>
+        </div>
+
+        <div class="stage-legend">
+          <span><i class="dot dot-low"></i> \(X \le 171\text{ cm}\) (60 %)</span>
+          <span><i class="dot dot-mid"></i> \(171 < X \le 175\text{ cm}\) (26 %)</span>
+          <span><i class="dot dot-high"></i> \(X > 175\text{ cm}\) (14 %)</span>
+          <span><i class="dot dot-hist"></i> Frecuencia experimental acumulada</span>
+        </div>
+      </div>
+
+      <!-- TARJETAS DE PROBABILIDAD (TEÓRICA vs EXPERIMENTAL) -->
+      <div class="results-grid">
+        <!-- 1. P(X > 171) -->
+        <div class="card c-amber" id="card-gt171">
+          <h3>🟠 Dato 1: \(P(X > 171)\)</h3>
+          <div class="desc">«Adulto elegido al azar con estatura <strong>mayor que 171 cm</strong>»</div>
+          <div class="set-box">Dato del problema: P(X &gt; 171) = 0,40</div>
+          <div class="stats-container">
+            <div class="stats-row">
+              <span>Probabilidad Teórica</span>
+              <span style="color:#64748b">0,4000 (40,00 %)</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:40%"></div></div>
+            <div class="stats-row">
+              <span style="color:var(--warning)">Probabilidad Experimental</span>
+              <span id="pct-gt171">0,00 %</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-warning" id="bar-gt171"></div></div>
+            <div class="counter-row">
+              <span>Mayores de 171 cm / Total:</span>
+              <span style="color:var(--warning);"><span id="count-gt171">0</span> / <span class="total-ref">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. P(X > 175 | X > 171) -->
+        <div class="card c-purple" id="card-cond">
+          <h3>🟣 Dato 2: \(P(X > 175 \mid X > 171)\)</h3>
+          <div class="desc">«<strong>Sabiendo</strong> que mide más de 171 cm, ¿probabilidad de superar <strong>175 cm</strong>?»</div>
+          <div class="set-box">Espacio reducido: solo adultos &gt; 171 cm → 0,35</div>
+          <div class="stats-container">
+            <div class="stats-row">
+              <span>Probabilidad Teórica</span>
+              <span style="color:#64748b">0,3500 (35,00 %)</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:35%"></div></div>
+            <div class="stats-row">
+              <span style="color:var(--purple)">Probabilidad Experimental</span>
+              <span id="pct-cond">0,00 %</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-purple" id="bar-cond"></div></div>
+            <div class="counter-row">
+              <span>Mayores de 175 / Mayores de 171:</span>
+              <span style="color:var(--purple);"><span id="num-cond">0</span> / <span id="den-cond">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. P(X > 175) -->
+        <div class="card c-green" id="card-gt175">
+          <h3>🟢 Consecuencia: \(P(X > 175)\)</h3>
+          <div class="desc">«Como \(X > 175 \Rightarrow X > 171\), se cumple \(P(X > 175) = 0{,}35 \times 0{,}40\)»</div>
+          <div class="set-box">P(X &gt; 175) = 0,35 × 0,40 = 0,14</div>
+          <div class="stats-container">
+            <div class="stats-row">
+              <span>Probabilidad Teórica</span>
+              <span style="color:#64748b">0,1400 (14,00 %)</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:14%"></div></div>
+            <div class="stats-row">
+              <span style="color:var(--success)">Probabilidad Experimental</span>
+              <span id="pct-gt175">0,00 %</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill fill-green" id="bar-gt175"></div></div>
+            <div class="counter-row">
+              <span>Mayores de 175 cm / Total:</span>
+              <span style="color:var(--success);"><span id="count-gt175">0</span> / <span class="total-ref">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARACIÓN DE PARÁMETROS μ y σ (MUESTRALES vs REALES) -->
+      <div class="params-strip">
+        <div class="param-box">
+          <span class="param-label">Adultos medidos (\(n\))</span>
+          <strong id="total-count">0</strong>
+        </div>
+        <div class="param-box">
+          <span class="param-label">Media muestral (\(\bar{x}\))</span>
+          <strong id="est-mu">— cm</strong>
+        </div>
+        <div class="param-box">
+          <span class="param-label">Desviación muestral (\(s\))</span>
+          <strong id="est-sigma">— cm</strong>
+        </div>
+        <div class="param-box param-secret" id="secret-box">
+          <span class="param-label">Parámetros reales (\(\mu\) y \(\sigma\))</span>
+          <strong id="real-params">🔒 Ocultos</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 2: EXPLORAR μ Y σ INTERACTIVAMENTE
+         ========================================== -->
+    <section id="view-explore" class="view">
+      <div class="theory-box">
+        <div class="explore-header">
+          <div>
+            <h2>🎛️ Laboratorio de Búsqueda: Ajusta \(\mu\) y \(\sigma\)</h2>
+            <p class="muted">Mueve los deslizadores hasta lograr simultáneamente \(P(X > 171) = 0{,}40\) y \(P(X > 175 \mid X > 171) = 0{,}35\).</p>
+          </div>
+          <button class="btn btn-main" id="btn-snap-exact">🎯 Ir a la solución exacta</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-card">
+            <div class="slider-top">
+              <label for="slider-mu">Media \(\mu\)</label>
+              <strong id="val-mu">170,00 cm</strong>
+            </div>
+            <input type="range" id="slider-mu" min="160" max="178" step="0.01" value="170.00">
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-top">
+              <label for="slider-sigma">Desviación típica \(\sigma\)</label>
+              <strong id="val-sigma">6,00 cm</strong>
+            </div>
+            <input type="range" id="slider-sigma" min="2" max="10" step="0.01" value="6.00">
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="svg-explore" viewBox="0 0 880 275" role="img" aria-label="Explorador interactivo de mu y sigma"></svg>
+        </div>
+
+        <div class="target-grid">
+          <div class="target-card" id="tcard-171">
+            <span>\(P(X > 171)\) · Meta: <strong>0,4000</strong></span>
+            <strong id="exp-p171">—</strong>
+          </div>
+          <div class="target-card" id="tcard-cond">
+            <span>\(P(X > 175 \mid X > 171)\) · Meta: <strong>0,3500</strong></span>
+            <strong id="exp-pcond">—</strong>
+          </div>
+          <div class="target-card" id="tcard-175">
+            <span>\(P(X > 175)\) · Meta: <strong>0,1400</strong></span>
+            <strong id="exp-p175">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 3: SOLUCIÓN MATEMÁTICA PASO A PASO
+         ========================================== -->
+    <section id="view-theory" class="view">
+      <div class="theory-box">
+        <h2>📚 Resolución Analítica Paso a Paso (Nivel IB NS · 7 puntos)</h2>
+        <p>Sea \(X \sim \mathcal{N}(\mu, \sigma^2)\) la estatura de un adulto elegido al azar (en cm).</p>
+
+        <h3>Paso 1 · Plantear la primera ecuación con \(P(X > 171) = 0{,}4\)</h3>
+        <p>Como el área a la derecha de \(171\) es \(0{,}4\), el área acumulada a la izquierda es \(1 - 0{,}4 = 0{,}6\):</p>
+        <div class="math-block">\[P(X \le 171) = 0{,}6 \;\Longrightarrow\; z_1 = \Phi^{-1}(0{,}6) \approx 0{,}25335\]</div>
+        <div class="math-block">\[\frac{171 - \mu}{\sigma} = 0{,}25335 \;\Longrightarrow\; 171 - \mu = 0{,}25335\,\sigma \qquad \text{(Ecuación 1)}\]</div>
+
+        <h3>Paso 2 · Usar la probabilidad condicionada para hallar \(P(X > 175)\)</h3>
+        <p>Todo adulto que mide más de \(175\text{ cm}\) automáticamente mide más de \(171\text{ cm}\). Por eso la intersección es simplemente \(\{X > 175\}\):</p>
+        <div class="math-block">\[P(X > 175 \mid X > 171) = \frac{P(X > 175 \cap X > 171)}{P(X > 171)} = \frac{P(X > 175)}{0{,}4} = 0{,}35\]</div>
+        <div class="math-block">\[P(X > 175) = 0{,}35 \times 0{,}4 = 0{,}14 \;\Longrightarrow\; P(X \le 175) = 1 - 0{,}14 = 0{,}86\]</div>
+        <p>Buscamos el valor tipificado \(z_2\) correspondiente al percentil \(86\):</p>
+        <div class="math-block">\[z_2 = \Phi^{-1}(0{,}86) \approx 1{,}08032 \;\Longrightarrow\; \frac{175 - \mu}{\sigma} = 1{,}08032\]</div>
+        <div class="math-block">\[175 - \mu = 1{,}08032\,\sigma \qquad \text{(Ecuación 2)}\]</div>
+
+        <h3>Paso 3 · Resolver el sistema de dos ecuaciones para \(\sigma\) y \(\mu\)</h3>
+        <p>Restamos la Ecuación 1 de la Ecuación 2 para eliminar \(\mu\):</p>
+        <div class="math-block">\[(175 - \mu) - (171 - \mu) = (1{,}08032 - 0{,}25335)\,\sigma\]</div>
+        <div class="math-block">\[4 = 0{,}82697\,\sigma \;\Longrightarrow\; \sigma = \frac{4}{0{,}82697} \approx \mathbf{4{,}8369\text{ cm}} \approx \mathbf{4{,}84\text{ cm}}\]</div>
+        <p>Sustituimos \(\sigma\) en la Ecuación 1 para hallar \(\mu\):</p>
+        <div class="math-block">\[\mu = 171 - 0{,}25335 \times 4{,}8369 \approx \mathbf{169{,}77\text{ cm}}\]</div>
+
+        <div class="formula-callout">
+          <strong>✅ Respuesta final (formato IB · 3 cifras significativas):</strong>
+          <p style="margin-top:0.35rem;">
+            <strong>\(\sigma = 4{,}84\text{ cm}\)</strong> (valor exacto \(\approx 4{,}8369\text{ cm}\)) &nbsp;·&nbsp;
+            <strong>\(\mu = 170\text{ cm}\)</strong> a 3 c.s. (valor más preciso: <strong>\(169{,}77\text{ cm}\)</strong>).
+          </p>
+        </div>
+
+        <h3>Resumen de comprobación</h3>
+        <div class="summary-table">
+          <div class="summary-row"><span>\(z_1 = \Phi^{-1}(0{,}60)\)</span><strong>\(0{,}25335\)</strong></div>
+          <div class="summary-row"><span>\(P(X > 175) = 0{,}35 \times 0{,}40\)</span><strong>\(0{,}1400\;(14\,\%)\)</strong></div>
+          <div class="summary-row"><span>\(z_2 = \Phi^{-1}(0{,}86)\)</span><strong>\(1{,}08032\)</strong></div>
+          <div class="summary-row"><span>Desviación típica (\(\sigma\))</span><strong>\(4{,}84\text{ cm}\)</strong></div>
+          <div class="summary-row"><span>Media (\(\mu\))</span><strong>\(169{,}77\text{ cm}\;(170\text{ cm a 3 c.s.})\)</strong></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
